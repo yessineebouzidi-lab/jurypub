@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JuryPub</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: une page longue organisée en 7 étapes numérotées (l'ordre est celui de la méthode du devoir). Le hero montre le jury de 4 profils. */
+:root{
+  --bg:#F5F3FA; --surface:#FFFFFF; --ink:#1E1538; --muted:#5E5679; --line:#DDD7EB;
+  --brand:#3B2A6B; --brand-ink:#FFFFFF; --brand-soft:#E9E4F7;
+  --accent:#D9573B; --accent-soft:#FCE6E0;
+  --ok:#17795F; --ok-soft:#DDF3EA; --warn:#9A6200; --warn-soft:#FBEFD2; --bad:#B3261E; --bad-soft:#FBE2DF;
+  --font-display:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif; --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#120D22; --surface:#1B1432; --ink:#EEEAF9; --muted:#B2A9CF; --line:#2F2552;
+    --brand:#B9A6FF; --brand-ink:#120D22; --brand-soft:#2A2050;
+    --accent:#FF8A6B; --accent-soft:#3A1F2B;
+    --ok:#5FD3B3; --ok-soft:#10302B; --warn:#F2C260; --warn-soft:#352A10; --bad:#FF8E85; --bad-soft:#3A1A1C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#120D22; --surface:#1B1432; --ink:#EEEAF9; --muted:#B2A9CF; --line:#2F2552;
+  --brand:#B9A6FF; --brand-ink:#120D22; --brand-soft:#2A2050;
+  --accent:#FF8A6B; --accent-soft:#3A1F2B;
+  --ok:#5FD3B3; --ok-soft:#10302B; --warn:#F2C260; --warn-soft:#352A10; --bad:#FF8E85; --bad-soft:#3A1A1C;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.65;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+/* navigation par étapes */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.nav .wrap{display:flex;align-items:center;gap:14px;min-height:54px}
+.brand{font-family:var(--font-display);font-weight:700;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand b{color:var(--accent)}
+.steps-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-block:8px;min-width:0}
+.steps-nav a{flex:none;display:inline-flex;align-items:center;gap:7px;font-size:.84rem;color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid transparent}
+.steps-nav a i{font-style:normal;font-family:var(--font-mono);font-size:.74rem;background:var(--brand-soft);color:var(--brand);border-radius:999px;width:22px;height:22px;display:grid;place-items:center}
+.steps-nav a:hover{border-color:var(--line);color:var(--ink)}
+
+/* hero */
+.hero{padding-block:54px 38px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding-block:34px 22px}}
+.tag{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.hero h1{font-size:clamp(3rem,9vw,5.2rem);letter-spacing:-.03em;color:var(--brand)}
+.hero h1 span{color:var(--accent)}
+.hero .lead{margin-top:18px;font-size:1.12rem;color:var(--muted);max-width:50ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font-family:var(--font-mono);font-size:.76rem;padding:5px 11px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+.pill.c{background:var(--accent-soft);color:var(--accent)}
+.bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.juror{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;min-width:0}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:700;color:#fff}
+.juror:nth-child(1) .av{background:#3B2A6B}.juror:nth-child(2) .av{background:#D9573B}.juror:nth-child(3) .av{background:#17795F}.juror:nth-child(4) .av{background:#8A5A00}
+.juror b{font-family:var(--font-display);font-size:1rem}
+.juror span{font-size:.84rem;color:var(--muted)}
+.benchcap{grid-column:1/-1;text-align:center;font-family:var(--font-mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+
+/* sections */
+section.step{padding-block:46px;border-top:1px solid var(--line);scroll-margin-top:70px}
+.shead{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.num{flex:none;width:52px;height:52px;border-radius:14px;background:var(--brand);color:var(--brand-ink);font-family:var(--font-display);font-weight:700;font-size:1.5rem;display:grid;place-items:center}
+.shead h2{font-size:clamp(1.45rem,3.6vw,2.1rem);letter-spacing:-.01em}
+.shead small{display:block;font-family:var(--font-mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.grid3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+.card h3{font-size:1.05rem;margin-bottom:8px}
+.card .lab{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.card p{color:var(--muted);font-size:.96rem}
+.card p+p{margin-top:10px}
+.big{background:var(--brand);color:var(--brand-ink);border:0}
+.big .lab{color:inherit;opacity:.8}.big h3,.big p{color:var(--brand-ink)}.big p{opacity:.92}
+.note{margin-top:16px;padding:16px 18px;border-radius:12px;background:var(--accent-soft);color:var(--ink);font-size:.96rem}
+.note b{color:var(--accent)}
+ul.clean{margin:0;padding-left:1.15rem;display:grid;gap:8px;color:var(--muted);font-size:.96rem}
+ul.clean b{color:var(--ink)}
+
+/* tableau */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;min-width:560px;font-size:.92rem}
+th{background:var(--brand);color:var(--brand-ink);font-family:var(--font-display);text-align:left;padding:11px 14px;font-weight:600}
+td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top;color:var(--muted)}
+td:first-child{color:var(--ink);font-weight:500}
+.tools{margin-top:18px}
+
+/* schéma */
+.flow{display:grid;gap:0;justify-items:center}
+.node{width:100%;background:var(--surface);border:1.5px solid var(--brand);border-radius:12px;padding:14px 18px;text-align:center}
+.node b{display:block;font-family:var(--font-display);color:var(--brand);font-size:.98rem}
+.node span{font-size:.88rem;color:var(--muted)}
+.node.in{background:var(--brand-soft)}
+.node.hum{background:var(--warn-soft);border-color:var(--warn)}
+.node.hum b{color:var(--warn)}
+.node.out{background:var(--ok-soft);border-color:var(--ok)}
+.node.out b{color:var(--ok)}
+.arr{width:2px;height:22px;background:var(--accent);position:relative;margin-block:0}
+.arr::after{content:"";position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);border:6px solid transparent;border-top:8px solid var(--accent);border-bottom:0}
+.panel{width:100%;border:1.5px solid var(--brand);border-radius:12px;padding:14px;background:var(--accent-soft)}
+.panel>b{display:block;text-align:center;font-family:var(--font-display);color:var(--brand);margin-bottom:10px}
+.panel .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.panel .four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.panel .four div{background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:10px;text-align:center}
+.panel .four b{display:block;font-family:var(--font-display);font-size:.88rem;color:var(--ink)}
+.panel .four span{font-size:.78rem;color:var(--muted)}
+
+/* scénario */
+.scen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media (max-width:860px){.scen{grid-template-columns:minmax(0,1fr)}}
+.ctx{color:var(--muted);margin-bottom:16px}
+ol.st{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+ol.st li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}
+ol.st li i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--font-display);font-weight:700;display:grid;place-items:center}
+ol.st b{font-family:var(--font-display)}
+ol.st p{color:var(--muted);font-size:.94rem}
+.ad{background:var(--bg);border:1px dashed var(--muted);border-radius:10px;padding:12px 14px;margin-top:6px;font-weight:500;color:var(--ink);font-size:.95rem}
+.jury{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.jury h3{font-size:1.02rem;margin-bottom:4px}
+.jury .hint{font-size:.84rem;color:var(--muted);margin-bottom:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{font:inherit;font-size:.88rem;font-weight:500;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.bubble{border-radius:12px;background:var(--brand-soft);padding:14px 16px;min-height:96px}
+.bubble b{display:block;font-family:var(--font-display);margin-bottom:4px}
+.bubble p{font-size:.95rem;color:var(--ink)}
+.report{margin-top:20px;border:1.5px solid var(--warn);border-radius:14px;background:var(--surface);overflow:hidden}
+.report header{background:var(--warn-soft);padding:12px 18px;font-family:var(--font-display);font-weight:700;color:var(--warn);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.risk{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:14px 18px;border-top:1px solid var(--line);align-items:start}
+@media (max-width:560px){.risk{grid-template-columns:minmax(0,1fr);gap:6px}}
+.badge{font-family:var(--font-mono);font-size:.72rem;font-weight:500;padding:4px 9px;border-radius:999px;text-align:center;height:max-content}
+.badge.h{background:var(--bad-soft);color:var(--bad)}.badge.m{background:var(--warn-soft);color:var(--warn)}.badge.l{background:var(--ok-soft);color:var(--ok)}
+.risk p{font-size:.94rem;color:var(--muted)}.risk p b{color:var(--ink)}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px 18px;border-top:1px solid var(--line)}
+@media (max-width:700px){.ba{grid-template-columns:minmax(0,1fr)}}
+.ba div{border-radius:10px;padding:12px 14px;font-size:.93rem}
+.ba .b{background:var(--bad-soft)}.ba .a{background:var(--ok-soft)}
+.ba small{display:block;font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:var(--muted)}
+.rfoot{padding:12px 18px;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+
+/* éthique */
+.ethic{border:1.5px solid var(--accent);border-radius:14px;background:var(--surface);padding:22px}
+.ethic h3{color:var(--accent);font-size:1.15rem;margin-bottom:8px}
+.ethic>p{color:var(--muted)}
+.measures{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.measures{grid-template-columns:minmax(0,1fr)}}
+.measures div{background:var(--ok-soft);border-radius:10px;padding:12px 14px;font-size:.93rem;color:var(--ink)}
+.measures b{display:block;color:var(--ok);font-family:var(--font-display);margin-bottom:2px}
+.measure-note{margin-top:14px;font-size:.84rem;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding-block:28px 44px;color:var(--muted);font-size:.86rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Jury<b>Pub</b></a>
+    <nav class="steps-nav" aria-label="Les 7 étapes">
+      <a href="#e1"><i>1</i>Idée</a>
+      <a href="#e2"><i>2</i>Fonctions</a>
+      <a href="#e3"><i>3</i>Approche IA</a>
+      <a href="#e4"><i>4</i>Données</a>
+      <a href="#e5"><i>5</i>Schéma</a>
+      <a href="#e6"><i>6</i>Scénario</a>
+      <a href="#e7"><i>7</i>Responsabilité</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <div class="hero">
+    <div>
+      <p class="tag">De l'idéation à la conception d'une application intelligente</p>
+      <h1>Jury<span>Pub</span></h1>
+      <p class="lead">Avant de lancer une publicité, quatre clients virtuels la lisent, réagissent et signalent ce qui risque de mal passer. Un humain décide ensuite.</p>
+      <div class="pills"><span class="pill">Marketing digital</span><span class="pill">Multi-agents</span><span class="pill">RAG</span><span class="pill c">Validation humaine</span></div>
+    </div>
+    <div class="bench" aria-label="Les quatre profils du jury">
+      <div class="juror"><div class="av">É</div><b>Étudiante</b><span>Attentive au budget</span></div>
+      <div class="juror"><div class="av">P</div><b>Parent</b><span>Attentif à la santé</span></div>
+      <div class="juror"><div class="av">F</div><b>Client fidèle</b><span>Exigeant</span></div>
+      <div class="juror"><div class="av">S</div><b>Sceptique</b><span>Méfiant envers les publicités</span></div>
+      <div class="benchcap">Le jury de JuryPub</div>
+    </div>
+  </div>
+
+  <section class="step" id="e1">
+    <div class="shead"><div class="num">1</div><div><small>Étape 1</small><h2>Du problème à l'idée</h2></div></div>
+    <div class="grid2">
+      <div class="card"><div class="lab">Problème</div><p>Une petite marque lance une publicité sans la tester. Un message mal compris, une promesse exagérée ou un prix peu clair peut faire perdre la confiance des clients, ou poser un problème juridique. Les tests classiques (groupes de discussion, sondages) coûtent cher et prennent des semaines.</p></div>
+      <div class="card"><div class="lab">Cible</div><p>Les responsables marketing et les fondateurs de PME et de boutiques en ligne, qui n'ont pas de budget pour des études de marché.</p></div>
+      <div class="card"><div class="lab">Solution</div><p>L'application fait réagir en quelques minutes plusieurs « clients virtuels » à un brouillon de campagne et signale ce qui risque de poser problème avant la publication.</p></div>
+      <div class="card big"><div class="lab">Nom</div><h3>JuryPub</h3><p>Un jury qui juge la publicité avant son lancement.</p></div>
+    </div>
+  </section>
+
+  <section class="step" id="e2">
+    <div class="shead"><div class="num">2</div><div><small>Étape 2</small><h2>Fonctionnalités et originalité</h2></div></div>
+    <div class="grid3">
+      <div class="card"><div class="lab">Fonction 1</div><h3>Test de campagne par un jury de 4 profils</h3><p>L'utilisateur dépose son texte de publicité. Chaque agent-client réagit selon son profil (budget, santé, fidélité, scepticisme) et dit ce qu'il comprend, ce qui l'attire et ce qui le gêne.</p></div>
+      <div class="card"><div class="lab">Fonction 2</div><h3>Carte des risques</h3><p>Les problèmes trouvés sont classés : promesse non prouvée, prix peu clair, ton qui ne correspond pas à la marque, message mal compris. Chaque risque est noté faible, moyen ou élevé, avec la raison.</p></div>
+      <div class="card"><div class="lab">Fonction 3</div><h3>Version corrigée à comparer</h3><p>L'application propose une version améliorée du message. Elle garde l'objectif commercial et corrige les points à risque.</p></div>
+    </div>
+    <div class="note"><b>Originalité.</b> Un outil généraliste donne un seul avis, souvent flatteur, sans connaître vos clients. JuryPub s'appuie sur <b>les vrais avis et les règles de votre marque</b>, confronte <b>plusieurs points de vue différents</b> et transforme le résultat en décisions concrètes. L'intérêt n'est pas d'utiliser l'IA, mais d'éviter une erreur de communication avant qu'elle coûte de l'argent.</div>
+  </section>
+
+  <section class="step" id="e3">
+    <div class="shead"><div class="num">3</div><div><small>Étape 3</small><h2>Choix et justification de l'approche IA</h2></div></div>
+    <div class="card big" style="margin-bottom:16px"><div class="lab">Approche choisie</div><h3>Combinaison Multi-agents + RAG</h3></div>
+    <div class="grid3">
+      <div class="card"><div class="lab">Pourquoi plusieurs agents</div><p>L'intérêt du jury est d'avoir des points de vue différents et indépendants. Un seul agent ferait la moyenne des opinions et perdrait les réactions opposées : l'étudiante aime la promo, le sceptique s'en méfie. Chaque agent a un rôle précis, plus un agent de synthèse qui compare les avis.</p></div>
+      <div class="card"><div class="lab">Pourquoi un RAG</div><p>Pour ne pas parler dans le vide, les agents s'appuient sur des documents réels : avis clients, charte de marque, règles publicitaires. Le RAG retrouve les passages utiles avant chaque réaction. Les profils sont crédibles et les remarques vérifiables.</p></div>
+      <div class="card"><div class="lab">Limite volontaire</div><p>Seulement 4 agents-clients et 1 agent de synthèse. Au-delà, le coût augmente sans apporter d'idées nouvelles.</p></div>
+    </div>
+  </section>
+
+  <section class="step" id="e4">
+    <div class="shead"><div class="num">4</div><div><small>Étape 4</small><h2>Données, connaissances et outils</h2></div></div>
+    <div class="tw"><table>
+      <thead><tr><th>Données</th><th>Source</th><th>Utilité</th></tr></thead>
+      <tbody>
+        <tr><td>Brouillon de la campagne (texte, visuel décrit, prix)</td><td>Saisi par l'utilisateur</td><td>Contenu à tester</td></tr>
+        <tr><td>Avis clients et questions fréquentes (anonymisés)</td><td>Site de la marque, réseaux sociaux, SAV</td><td>Construire des profils réalistes et repérer les attentes et irritants</td></tr>
+        <tr><td>Charte de marque (ton, valeurs, mots interdits)</td><td>Documents de la marque</td><td>Vérifier la cohérence avec l'image de la marque</td></tr>
+        <tr><td>Règles publicitaires (allégations, mentions légales, prix barrés)</td><td>Textes officiels et guides de bonnes pratiques</td><td>Détecter les promesses interdites ou risquées</td></tr>
+        <tr><td>Résultats des anciennes campagnes</td><td>Outils d'analyse de la marque</td><td>Savoir ce qui a déjà bien ou mal fonctionné</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid3 tools">
+      <div class="card"><div class="lab">Modèle IA</div><p>Un modèle de langage comme <b>Claude</b> (ou GPT, Gemini). Il joue chaque profil de client de façon cohérente, raisonne sur les documents retrouvés et rédige la synthèse et la version corrigée.</p></div>
+      <div class="card"><div class="lab">Interface / outil d'accès</div><p>L'<b>API</b> du modèle, intégrée dans l'application JuryPub. Le modèle n'est pas l'outil : l'API est le moyen d'y accéder.</p></div>
+      <div class="card"><div class="lab">Outils nécessaires</div><ul class="clean"><li>Moteur de recherche documentaire (le RAG)</li><li>Orchestrateur qui lance les 4 agents en parallèle</li><li>Tableau de bord de notation des risques</li><li>Export du rapport (PDF)</li></ul></div>
+    </div>
+  </section>
+
+  <section class="step" id="e5">
+    <div class="shead"><div class="num">5</div><div><small>Étape 5</small><h2>Schéma de fonctionnement</h2></div></div>
+    <div class="flow">
+      <div class="node in"><b>1. Entrées (input)</b><span>Brouillon de campagne (texte, visuel décrit), objectif et cible</span></div>
+      <div class="arr"></div>
+      <div class="node"><b>2. Recherche documentaire (RAG)</b><span>Avis clients réels, charte de marque, règles publicitaires, anciennes campagnes</span></div>
+      <div class="arr"></div>
+      <div class="panel"><b>3. Jury de 4 agents-clients, en parallèle</b>
+        <div class="four"><div><b>Étudiante</b><span>attentive au budget</span></div><div><b>Parent</b><span>attentif à la santé</span></div><div><b>Client fidèle</b><span>exigeant</span></div><div><b>Sceptique</b><span>des publicités</span></div></div>
+      </div>
+      <div class="arr"></div>
+      <div class="node"><b>4. Agent de synthèse</b><span>Compare les avis, classe les risques (juridique, compréhension, image) et propose des corrections</span></div>
+      <div class="arr"></div>
+      <div class="node hum"><b>5. Validation humaine (obligatoire)</b><span>Le responsable marketing lit le rapport, choisit les corrections et décide de lancer ou non</span></div>
+      <div class="arr"></div>
+      <div class="node out"><b>6. Résultat (output)</b><span>Rapport de risques, version corrigée de la campagne et sources utilisées</span></div>
+    </div>
+  </section>
+
+  <section class="step" id="e6">
+    <div class="shead"><div class="num">6</div><div><small>Étape 6</small><h2>Scénario concret d'utilisation</h2></div></div>
+    <div class="scen">
+      <div>
+        <p class="ctx"><b>Contexte :</b> Karim est responsable marketing d'« Olivia Bio », une marque fictive d'huile d'olive vendue en ligne. Il prépare une promotion du week-end.</p>
+        <ol class="st">
+          <li><i>1</i><div><b>Dépôt</b><p>Karim colle son brouillon et choisit la cible : adultes de 30 à 55 ans.</p><div class="ad">« L'huile d'olive qui soigne vos articulations ! -30 % ce week-end. »</div></div></li>
+          <li><i>2</i><div><b>Recherche</b><p>JuryPub retrouve 120 avis clients (qualité et goût souvent cités, prix jugé « un peu élevé »), la charte (ton chaleureux, pas de promesse médicale) et les règles sur les allégations de santé.</p></div></li>
+          <li><i>3</i><div><b>Réactions du jury</b><p>Les quatre profils réagissent. Clique sur un profil à droite pour lire sa réaction.</p></div></li>
+          <li><i>4</i><div><b>Décision</b><p>L'agent de synthèse classe les risques. Karim valide la version corrigée et décide de lancer la campagne.</p></div></li>
+        </ol>
+      </div>
+      <div class="jury">
+        <h3>Ce que dit le jury</h3>
+        <p class="hint">Réactions simulées pour l'exemple, à partir des avis et des règles de la marque.</p>
+        <div class="tabs" role="tablist" aria-label="Profils du jury">
+          <button class="tab" role="tab" id="t0" aria-selected="true" aria-controls="bub" data-i="0">Étudiante</button>
+          <button class="tab" role="tab" id="t1" aria-selected="false" aria-controls="bub" data-i="1">Parent</button>
+          <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="bub" data-i="2">Client fidèle</button>
+          <button class="tab" role="tab" id="t3" aria-selected="false" aria-controls="bub" data-i="3">Sceptique</button>
+        </div>
+        <div class="bubble" id="bub" role="tabpanel" aria-live="polite"><b>Étudiante, attentive au budget</b><p>« Le -30 % m'attire, mais je veux savoir quel est le prix de départ pour juger si c'est vraiment une bonne affaire. »</p></div>
+      </div>
+    </div>
+
+    <div class="report">
+      <header><span>Rapport JuryPub : exemple de résultat généré</span><span>Simulation</span></header>
+      <div class="risk"><span class="badge h">ÉLEVÉ</span><p><b>Promesse de santé non prouvée.</b> « Soigne vos articulations » est contraire à la charte et aux règles sur les allégations. Perçue comme exagérée par 3 profils sur 4.</p></div>
+      <div class="risk"><span class="badge m">MOYEN</span><p><b>Remise sans prix de départ.</b> Le -30 % sans prix de référence crée un doute sur la valeur réelle.</p></div>
+      <div class="risk"><span class="badge l">FAIBLE</span><p><b>Cohérence d'image.</b> La promotion peut paraître peu cohérente avec l'image haut de gamme de la marque.</p></div>
+      <div class="ba">
+        <div class="b"><small>Avant</small>« L'huile d'olive qui soigne vos articulations ! -30 % ce week-end. »</div>
+        <div class="a"><small>Version proposée</small>« Huile d'olive extra vierge pressée à froid : le goût de l'authentique. -30 % ce week-end sur le format 1 L (au lieu de 14 €). »</div>
+      </div>
+      <div class="rfoot"><b>Sources :</b> avis clients (échantillon de 120), charte de marque, règles sur les allégations. <b>Statut :</b> à valider par le responsable marketing.</div>
+    </div>
+  </section>
+
+  <section class="step" id="e7">
+    <div class="shead"><div class="num">7</div><div><small>Étape 7</small><h2>Contraintes et responsabilité</h2></div></div>
+    <div class="grid2">
+      <div class="card"><div class="lab">Contrainte 1</div><h3>Un jury simulé n'est pas un vrai public</h3><p>Les agents imitent des réactions possibles, ils ne les garantissent pas.</p><p><b>Mesure :</b> construire les profils à partir de vrais avis, présenter le résultat comme une aide à la décision, et confirmer les campagnes importantes par un petit test auprès de vrais clients.</p></div>
+      <div class="card"><div class="lab">Contrainte 2</div><h3>Le coût de plusieurs agents</h3><p>Chaque test lance 5 appels au modèle (4 clients et la synthèse).</p><p><b>Mesure :</b> limiter à 4 profils, réserver le test aux campagnes importantes et réutiliser les profils déjà construits.</p></div>
+    </div>
+    <div class="ethic" style="margin-top:18px">
+      <h3>Enjeu éthique principal : biais et stéréotypes, avec risque d'hallucination</h3>
+      <p>Un agent-client peut tomber dans la caricature, par exemple prêter des opinions à quelqu'un à cause de son âge ou de son origine. L'IA peut aussi inventer une réaction ou un fait (hallucination), ce qui donnerait une fausse impression de sécurité. S'ajoute un enjeu de données personnelles : les avis clients doivent être anonymisés.</p>
+      <div class="measures">
+        <div><b>Données anonymisées</b>Profils construits à partir de données agrégées, sans déduire d'opinions d'une origine, d'une religion ou d'un autre critère sensible.</div>
+        <div><b>Sources vérifiables</b>Chaque remarque du jury est liée à une source (avis ou règle). Une règle juridique est toujours vérifiée sur le texte officiel.</div>
+        <div><b>Validation humaine obligatoire</b>Aucun lancement sans décision humaine. Le rapport est clairement présenté comme une simulation et non comme un vrai avis client.</div>
+        <div><b>Respect du RGPD</b>Pas de noms ni de coordonnées dans la base, et une durée de conservation limitée.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer><span>JuryPub · Devoir surveillé de marketing digital</span><span>Approche : Multi-agents + RAG</span></footer>
+</main>
+
+<script>
+(function(){
+  var R=[
+    ["Étudiante, attentive au budget","« Le -30 % m'attire, mais je veux savoir quel est le prix de départ pour juger si c'est vraiment une bonne affaire. »"],
+    ["Parent, attentif à la santé","« Je ne crois pas qu'une huile soigne les articulations. Cette promesse médicale me fait douter de toute la publicité. »"],
+    ["Client fidèle, exigeant","« Une grosse remise comme celle-ci risque d'abîmer l'image haut de gamme que j'apprécie dans cette marque. »"],
+    ["Sceptique des publicités","« Je repère tout de suite l'exagération. Quand une promesse est trop belle, je me méfie. »"]
+  ];
+  var tabs=document.querySelectorAll('.tab'), bub=document.getElementById('bub');
+  function show(i){
+    tabs.forEach(function(t,k){t.setAttribute('aria-selected',k===i?'true':'false')});
+    bub.innerHTML='<b></b><p></p>'; bub.firstChild.textContent=R[i][0]; bub.lastChild.textContent=R[i][1];
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(+t.dataset.i)})});
+})();
+</script>
+</body>
+</html>
